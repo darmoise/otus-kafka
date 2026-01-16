@@ -33,6 +33,8 @@ services:
     ports:
       - "9092:9092"
       - "9094:9094"
+    volumes:
+      - ./init:/docker-entrypoint-initdb.d
     networks:
       - hw2
 
