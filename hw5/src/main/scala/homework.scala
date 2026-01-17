@@ -1,15 +1,29 @@
 package akka_akka_streams.homework
 
 import akka.actor.ActorSystem
+import akka.kafka.ConsumerSettings
+import akka.kafka.scaladsl.Consumer
 import akka.stream.{ActorMaterializer, ClosedShape}
 import akka.stream.scaladsl.{Broadcast, Flow, GraphDSL, RunnableGraph, Sink, Source, ZipWith}
+import org.apache.kafka.common.serialization.StringDeserializer
 
 
 object homeworktemplate {
   implicit val system = ActorSystem("fusion")
   implicit val materializer = ActorMaterializer()
 
-  val source = Source(1 to 5)
+  val kafkaService = "localhost:29092"
+  val topic = "data"
+
+  val consumerSettings = ConsumerSettings(system, new StringDeserializer, new StringDeserializer)
+    .withBootstrapServers(kafkaService)
+    .withGroupId("group1")
+    .withProperty("auto.offset.reset", "earliest")
+
+  val source: Source[Int, _] =
+    Consumer.plainSource(consumerSettings, akka.kafka.Subscriptions.topics(topic))
+      .map(_.value())
+      .map(_.toInt)
 
   val graph = GraphDSL.create() { implicit builder =>
     import GraphDSL.Implicits._
