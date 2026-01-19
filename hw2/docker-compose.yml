@@ -27,14 +27,12 @@ services:
         user_alice="alice" \
         user_bob="bob" \
         user_charlie="charlie";
-      - KAFKA_AUTHORIZER_CLASS_NAME=kafka.security.authorizer.AclAuthorizer
+      - KAFKA_CFG_AUTHORIZER_CLASS_NAME=org.apache.kafka.metadata.authorizer.StandardAuthorizer
       - KAFKA_ALLOW_EVERYONE_IF_NO_ACL_FOUND=false
       - ALLOW_PLAINTEXT_LISTENER=yes
     ports:
       - "9092:9092"
       - "9094:9094"
-    volumes:
-      - ./init:/docker-entrypoint-initdb.d
     networks:
       - hw2
 
